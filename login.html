@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskOrbit - Login & Sign Up</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        #login-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #02000a;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="login-canvas"></canvas>
+
+    <!-- Navigation Buttons -->
+    <div class="page-nav">
+        <a href="index.html" class="nav-btn" title="Back to Home">
+            <i class="ri-home-4-line"></i>
+        </a>
+        <button class="nav-btn" onclick="window.history.back()" title="Go Back">
+            <i class="ri-arrow-left-line"></i>
+        </button>
+        <button class="nav-btn" onclick="window.history.forward()" title="Go Forward">
+            <i class="ri-arrow-right-line"></i>
+        </button>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-box" id="authBox">
+            
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h2>Welcome Back</h2>
+                <p>Log in to access your secure dashboard</p>
+                
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-control" required placeholder="name@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" required placeholder="••••••••">
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        Log In
+                    </button>
+                    
+                    <div class="auth-switch">
+                        Don't have an account? <a href="#" onclick="toggleAuth()">Sign Up</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" style="display: none;">
+                <h2>Create Account</h2>
+                <p>Join your secure network</p>
+                
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" class="form-control" required placeholder="Gaurav Kumar">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" class="form-control" required placeholder="name@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" class="form-control" required placeholder="••••••••">
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        Sign Up
+                    </button>
+                    
+                    <div class="auth-switch">
+                        Already have an account? <a href="#" onclick="toggleAuth()">Log In</a>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Force clear active session if user visits login page
+        localStorage.removeItem('taskOrbitUser');
+
+        function toggleAuth() {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const authBox = document.getElementById('authBox');
+            
+            authBox.style.transform = 'scale(0.95)';
+            authBox.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                if (loginForm.style.display === 'none') {
+                    loginForm.style.display = 'block';
+                    signupForm.style.display = 'none';
+                } else {
+                    loginForm.style.display = 'none';
+                    signupForm.style.display = 'block';
+                }
+                
+                authBox.style.transform = 'scale(1)';
+                authBox.style.opacity = '1';
+            }, 200);
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const pass = document.getElementById('signupPassword').value;
+            
+            if(pass.length < 6) {
+                alert("Password must be at least 6 characters long.");
+                return;
+            }
+            
+            // Get existing users from "Database"
+            let usersDB = JSON.parse(localStorage.getItem('taskOrbitUsersDB')) || [];
+            
+            // Check if email already registered
+            if(usersDB.find(u => u.email === email)) {
+                alert("An account with this email already exists! Please log in.");
+                return;
+            }
+            
+            // Register new user
+            usersDB.push({ name: name, email: email, pass: pass });
+            localStorage.setItem('taskOrbitUsersDB', JSON.stringify(usersDB));
+            
+            alert("Account created successfully! You can now log in.");
+            
+            // Clear signup form and switch to login
+            document.getElementById('signupPassword').value = '';
+            toggleAuth(); 
+            
+            // Pre-fill email for convenience
+            document.getElementById('loginEmail').value = email;
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPassword').value;
+            
+            // Get users from "Database"
+            let usersDB = JSON.parse(localStorage.getItem('taskOrbitUsersDB')) || [];
+            
+            // Find user
+            const userRecord = usersDB.find(u => u.email === email);
+            
+            if(!userRecord) {
+                alert("No account found with this email. Please sign up first.");
+                return;
+            }
+            
+            if(userRecord.pass !== pass) {
+                alert("Incorrect password! Please try again.");
+                return;
+            }
+            
+            // Login Successful
+            const activeUser = { name: userRecord.name, email: userRecord.email };
+            localStorage.setItem('taskOrbitUser', JSON.stringify(activeUser));
+            
+            // Redirect to dashboard
+            window.location.href = 'dashboard.html';
+        }
+
+        // Advanced Cosmic Figure-8 Canvas Background
+        const canvas = document.getElementById('login-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let stars = [];
+        let time = 0;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initStars();
+        }
+        window.addEventListener('resize', resize);
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 250; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2,
+                    opacity: Math.random(),
+                    speed: (Math.random() - 0.5) * 0.03,
+                    color: Math.random() > 0.8 ? 'rgba(0, 240, 255, ' : (Math.random() > 0.5 ? 'rgba(255, 0, 127, ' : 'rgba(255, 255, 255, ')
+                });
+            }
+        }
+
+        function drawGlowPath(points, colorRGB, extraGlow = false) {
+            const layers = [
+                { width: 40, alpha: 0.05 },
+                { width: 25, alpha: 0.1 },
+                { width: 12, alpha: 0.3 },
+                { width: 5, alpha: 0.6 },
+                { width: 2, alpha: 1 }
+            ];
+
+            if(extraGlow) {
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = `rgb(${colorRGB})`;
+            }
+
+            layers.forEach(layer => {
+                ctx.beginPath();
+                points.forEach((pt, i) => {
+                    if (i === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+                
+                ctx.strokeStyle = `rgba(${colorRGB}, ${layer.alpha})`;
+                ctx.lineWidth = layer.width;
+                ctx.stroke();
+            });
+
+            ctx.shadowBlur = 0; // Reset
+        }
+
+        function drawFigure8() {
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const A = Math.min(width * 0.3, 350); 
+            const B = Math.min(height * 0.45, 450); 
+
+            const bluePath = [];
+            const pinkPath = [];
+            const yellowPath = [];
+
+            // Generate Lissajous curves with offsets
+            for (let t = 0; t <= Math.PI * 2; t += 0.04) {
+                let x = centerX + A * Math.sin(t + time * 0.6);
+                let y = centerY + B * Math.sin(2 * (t + time * 0.6)) * 0.5;
+
+                let waveX1 = Math.sin(t * 3 + time * 1.5) * 30;
+                let waveX2 = Math.cos(t * 4 - time) * 25;
+                let waveX3 = Math.sin(t * 2 + time * 2) * 40;
+                
+                bluePath.push({ x: x + waveX1, y: y + 10 });
+                pinkPath.push({ x: x - waveX2, y: y - 10 });
+                yellowPath.push({ x: x + waveX3 * 0.5, y: y + Math.cos(t*3)*20 });
+            }
+
+            // Draw paths with screen composite for bright color mixing
+            ctx.globalCompositeOperation = 'screen';
+            
+            // Cyan/Blue ribbon
+            drawGlowPath(bluePath, '0, 240, 255', true);
+            // Magenta/Pink ribbon
+            drawGlowPath(pinkPath, '255, 0, 127', true);
+            // Yellow/Gold ribbon (Adds intense dynamic light)
+            drawGlowPath(yellowPath, '255, 200, 0', false);
+            
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Deep space gradient
+            const bgGrad = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, height);
+            bgGrad.addColorStop(0, '#0a0515');
+            bgGrad.addColorStop(1, '#010003');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Draw Stars
+            ctx.globalCompositeOperation = 'screen';
+            stars.forEach(star => {
+                star.opacity += star.speed;
+                if(star.opacity > 1 || star.opacity < 0) star.speed *= -1;
+                
+                ctx.fillStyle = `${star.color}${Math.abs(star.opacity)})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI*2);
+                ctx.fill();
+            });
+
+            ctx.globalAlpha = 1;
+
+            // Draw highly dynamic Figure-8
+            drawFigure8();
+
+            time += 0.015;
+            requestAnimationFrame(animate);
+        }
+
+        resize();
+        animate();
+    </script>
+</body>
+</html>

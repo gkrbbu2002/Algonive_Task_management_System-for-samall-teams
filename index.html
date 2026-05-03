@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskOrbit - Task Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #020205;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-bg"></canvas>
+    
+    <div class="landing-container">
+        <!-- Navbar -->
+        <nav style="padding: 25px 50px; display: flex; justify-content: space-between; align-items: center; width: 100%; z-index: 10;">
+            <div class="brand" style="margin-bottom: 0;">
+                <i class="ri-rocket-line" style="font-size: 2rem; color: var(--primary);"></i> TaskOrbit
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center;">
+                <a href="#about" style="color: var(--text-muted); text-decoration: none; font-weight: 500; transition: color 0.3s; margin-right: 15px;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">About Us</a>
+                <a href="login.html" style="color: var(--text-main); text-decoration: none; padding: 12px 20px; border-radius: 8px; font-weight: 500; transition: color 0.3s;">Log in</a>
+                <a href="login.html" class="btn-airflow" style="padding: 12px 30px; font-size: 0.95rem;">Sign Up</a>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <main class="hero-section">
+            <h1 class="hero-title">The Ultimate<br>Task Management System</h1>
+            <p class="hero-subtitle">We know how messy teamwork can get. Messages get lost, deadlines slip, and stress builds up. TaskOrbit is built for real people who just want to organize their day, assign tasks easily, and go home on time.</p>
+            
+            <div class="hero-actions" style="display: flex; gap: 20px; justify-content: center; align-items: center;">
+                <a href="login.html" class="btn-airflow" style="font-size: 1.1rem; padding: 18px 50px;">
+                    Start For Free <i class="ri-arrow-right-line" style="margin-left: 10px;"></i>
+                </a>
+                <a href="#about" style="color: #fff; text-decoration: none; font-size: 1.1rem; border: 1px solid rgba(255,255,255,0.2); padding: 18px 45px; border-radius: 50px; transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
+                    Learn More
+                </a>
+            </div>
+        </main>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <h2 class="about-title">Why We Built TaskOrbit</h2>
+            <p class="about-subtitle">Because you deserve a tool that actually feels good to use. No complicated menus, no corporate jargon. Just a beautiful space to get your work done.</p>
+
+            <div class="features-grid">
+                
+                <div class="feature-card glass-panel">
+                    <i class="ri-team-line feature-icon"></i>
+                    <h3>No More "Who's doing what?"</h3>
+                    <p>Ever sent a message in a group chat and nobody replies? With TaskOrbit, you just assign a task to a person. It's crystal clear. Everyone knows exactly what's on their plate today.</p>
+                </div>
+
+                <div class="feature-card glass-panel">
+                    <i class="ri-kanban-view feature-icon"></i>
+                    <h3>See The Big Picture</h3>
+                    <p>There's nothing more satisfying than dragging a sticky note from "In Progress" to "Completed". We built our board to give you that exact feeling of relief, but digitally.</p>
+                </div>
+
+                <div class="feature-card glass-panel">
+                    <i class="ri-alarm-warning-line feature-icon"></i>
+                    <h3>Gentle Nudges, Not Nagging</h3>
+                    <p>We all forget things. Instead of a boss yelling at you, our system gently reminds you when a deadline is approaching so you can stay on top of your game without the stress.</p>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Highly Dynamic Canvas Background (Enhanced Wave Animation)
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let time = 0;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const squares = [];
+        for(let i=0; i<20; i++) {
+            squares.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: 30 + Math.random() * 60,
+                angle: Math.random() * Math.PI * 2,
+                speedY: -0.3 - Math.random() * 0.8,
+                rotSpeed: (Math.random() - 0.5) * 0.02
+            });
+        }
+
+        const orbs = [];
+        for(let i=0; i<12; i++) {
+            orbs.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: 15 + Math.random() * 30,
+                color: i % 2 === 0 ? 'rgba(0, 240, 255, 0.4)' : 'rgba(255, 0, 127, 0.4)',
+                vx: (Math.random() - 0.5) * 0.8,
+                vy: (Math.random() - 0.5) * 0.8
+            });
+        }
+
+        function drawWaves() {
+            ctx.globalCompositeOperation = 'screen';
+            ctx.lineWidth = 1.5;
+            const lines = 45;
+            
+            for (let i = 0; i < lines; i++) {
+                ctx.beginPath();
+                const grad = ctx.createLinearGradient(0, 0, width, 0);
+                
+                // Advanced mixed neon color palette
+                if(i % 4 === 0) {
+                    grad.addColorStop(0, `rgba(0, 240, 255, ${0.1 + (i/lines)*0.3})`);
+                    grad.addColorStop(1, `rgba(100, 255, 100, ${0.1 + (i/lines)*0.3})`);
+                } else if(i % 4 === 1) {
+                    grad.addColorStop(0, `rgba(255, 0, 127, ${0.1 + (i/lines)*0.3})`);
+                    grad.addColorStop(1, `rgba(150, 0, 255, ${0.1 + (i/lines)*0.3})`);
+                } else if(i % 4 === 2) {
+                    grad.addColorStop(0, `rgba(255, 150, 0, ${0.05 + (i/lines)*0.2})`);
+                    grad.addColorStop(1, `rgba(255, 50, 0, ${0.05 + (i/lines)*0.2})`);
+                } else {
+                    grad.addColorStop(0, `rgba(50, 100, 255, ${0.1 + (i/lines)*0.3})`);
+                    grad.addColorStop(1, `rgba(0, 255, 255, ${0.1 + (i/lines)*0.3})`);
+                }
+                
+                ctx.strokeStyle = grad;
+                
+                for (let x = 0; x <= width; x += 25) {
+                    const yBase = height / 2;
+                    const y1 = Math.sin(x * 0.002 + time * 0.0015 + i * 0.08) * 180;
+                    const y2 = Math.sin(x * 0.005 - time * 0.002 + i * 0.04) * 120;
+                    const y3 = Math.sin(x * 0.001 + time * 0.0008) * 250;
+                    
+                    const y = yBase + y1 + y2 + y3 + (i * 15 - (lines * 7.5));
+
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function drawShapes() {
+            squares.forEach(sq => {
+                ctx.save();
+                ctx.translate(sq.x, sq.y);
+                ctx.rotate(sq.angle);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.015)';
+                ctx.fillRect(-sq.size/2, -sq.size/2, sq.size, sq.size);
+                
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(-sq.size/2, -sq.size/2, sq.size, sq.size);
+                ctx.restore();
+
+                sq.y += sq.speedY;
+                sq.angle += sq.rotSpeed;
+
+                if(sq.y + sq.size < 0) {
+                    sq.y = height + sq.size;
+                    sq.x = Math.random() * width;
+                }
+            });
+        }
+
+        function drawOrbs() {
+            ctx.globalCompositeOperation = 'screen';
+            orbs.forEach(orb => {
+                ctx.beginPath();
+                const radGrad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.radius * 2);
+                radGrad.addColorStop(0, orb.color);
+                radGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                
+                ctx.fillStyle = radGrad;
+                ctx.arc(orb.x, orb.y, orb.radius * 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                orb.x += orb.vx;
+                orb.y += orb.vy;
+
+                if(orb.x < 0 || orb.x > width) orb.vx *= -1;
+                if(orb.y < 0 || orb.y > height) orb.vy *= -1;
+            });
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+            bgGrad.addColorStop(0, '#0a0a16');
+            bgGrad.addColorStop(1, '#020205');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            drawShapes();
+            drawOrbs();
+            drawWaves();
+
+            time += 16;
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Subtler Hero Mouse Interaction
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            document.querySelector('.hero-title').style.transform = `translate(${x * 10 - 5}px, ${y * 10 - 5}px)`;
+            document.querySelector('.hero-subtitle').style.transform = `translate(${x * 15 - 7.5}px, ${y * 15 - 7.5}px)`;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskOrbit - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        .profile-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            width: 250px;
+            background: rgba(15, 20, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1000;
+        }
+        .profile-dropdown.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+        .profile-info {
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .profile-info h3 { margin-bottom: 5px; font-size: 1.1rem; }
+        .profile-info p { color: var(--text-muted); font-size: 0.85rem; }
+        
+        .list-view-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .list-view-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .team-card {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+            position: relative;
+        }
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(0, 240, 255, 0.1);
+        }
+        .team-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            margin: 0 auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        .team-card-delete {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 51, 102, 0.1);
+            color: #ff3366;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .team-card:hover .team-card-delete {
+            opacity: 1;
+        }
+        .team-card-delete:hover {
+            background: rgba(255, 51, 102, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Edit and Delete Actions */
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        
+        .task-title-wrapper {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .task-card:hover .task-actions {
+            opacity: 1;
+        }
+        
+        .action-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover.edit-btn { background: rgba(0, 240, 255, 0.2); color: var(--primary); }
+        .action-btn:hover.delete-btn { background: rgba(255, 51, 102, 0.2); color: #ff3366; }
+
+    </style>
+</head>
+<body class="bg-dashboard">
+
+    <div class="dashboard-layout">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="ri-rocket-line"></i> TaskOrbit
+            </div>
+            
+            <nav id="sidebarNav">
+                <a class="nav-item active" onclick="switchView('view-dashboard', this)">
+                    <i class="ri-dashboard-line" style="margin-right: 15px; font-size: 1.2rem;"></i> Dashboard
+                </a>
+                <a class="nav-item" onclick="switchView('view-mytasks', this)">
+                    <i class="ri-task-line" style="margin-right: 15px; font-size: 1.2rem;"></i> My Tasks
+                </a>
+                <a class="nav-item" onclick="switchView('view-team', this)">
+                    <i class="ri-team-line" style="margin-right: 15px; font-size: 1.2rem;"></i> Manage Team
+                </a>
+                <a class="nav-item" style="margin-top: 40px;" onclick="handleLogout()">
+                    <i class="ri-logout-box-line" style="margin-right: 15px; font-size: 1.2rem; color: #ff3366;"></i> <span style="color: #ff3366;">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" style="position: relative;">
+            
+            <!-- Navigation Buttons placed dynamically in main content -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px;">
+                <div style="display: flex; gap: 15px;">
+                    <a href="index.html" class="nav-btn" style="position: relative; top: 0; left: 0;" title="Back to Home">
+                        <i class="ri-home-4-line"></i>
+                    </a>
+                    <button class="nav-btn" style="position: relative; top: 0; left: 0;" onclick="window.history.back()" title="Go Back">
+                        <i class="ri-arrow-left-line"></i>
+                    </button>
+                    <button class="nav-btn" style="position: relative; top: 0; left: 0;" onclick="window.history.forward()" title="Go Forward">
+                        <i class="ri-arrow-right-line"></i>
+                    </button>
+                </div>
+                
+                <!-- Profile Area -->
+                <div style="position: relative;">
+                    <div class="avatar" id="userAvatar" onclick="toggleProfile()" style="width: 45px; height: 45px; cursor: pointer; border: 2px solid var(--primary); font-size: 1.2rem; transition: all 0.3s;">U</div>
+                    
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="profile-info">
+                            <div class="avatar" id="dropdownAvatar" style="width: 60px; height: 60px; margin: 0 auto 10px auto; font-size: 1.5rem;">U</div>
+                            <h3 id="dropdownName">User Name</h3>
+                            <p id="dropdownEmail">user@company.com</p>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <button class="btn-airflow" style="width: 100%; padding: 10px; font-size: 0.9rem;" onclick="switchView('view-mytasks', document.querySelectorAll('.nav-item')[1]); toggleProfile();">View My Tasks</button>
+                            <button onclick="handleLogout()" style="width: 100%; padding: 10px; background: rgba(255,51,102,0.1); color: #ff3366; border: 1px solid #ff3366; border-radius: 50px; cursor: pointer; font-weight: bold; transition: all 0.3s;">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar">
+                <div class="greeting">
+                    <h1 id="userGreeting">Hello, User! <span style="font-size: 1.5rem;">👋</span></h1>
+                    <p id="greetingSub">Here is what's happening with your projects today.</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-airflow" onclick="openTaskModal()" style="padding: 12px 24px; font-size: 0.95rem;">
+                        <i class="ri-add-line" style="margin-right: 8px;"></i> New Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEW: Kanban Board (Default) -->
+            <div id="view-dashboard" class="task-board">
+                <!-- Pending -->
+                <div class="task-column">
+                    <div class="column-header">
+                        <h3><div style="width: 10px; height: 10px; border-radius: 50%; background: var(--status-pending);"></div> Pending</h3>
+                        <span class="badge badge-pending" id="count-pending">0</span>
+                    </div>
+                    <div class="task-list" id="list-pending" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                </div>
+
+                <!-- In Progress -->
+                <div class="task-column">
+                    <div class="column-header">
+                        <h3><div style="width: 10px; height: 10px; border-radius: 50%; background: var(--status-progress);"></div> In Progress</h3>
+                        <span class="badge badge-progress" id="count-progress">0</span>
+                    </div>
+                    <div class="task-list" id="list-progress" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                </div>
+
+                <!-- Completed -->
+                <div class="task-column">
+                    <div class="column-header">
+                        <h3><div style="width: 10px; height: 10px; border-radius: 50%; background: var(--status-completed);"></div> Completed</h3>
+                        <span class="badge badge-completed" id="count-completed">0</span>
+                    </div>
+                    <div class="task-list" id="list-completed" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                </div>
+            </div>
+            
+            <!-- VIEW: My Tasks -->
+            <div id="view-mytasks" style="display: none;">
+                <div class="glass-panel" style="padding: 30px;">
+                    <h2 style="margin-bottom: 20px; font-weight: 600;">Tasks Assigned to You</h2>
+                    <div id="myTasksList">
+                        <!-- My Tasks inject here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: Team -->
+            <div id="view-team" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <div>
+                        <h2 style="font-weight: 600; color: #fff;">Manage Assignees</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Add or remove team members to assign tasks to.</p>
+                    </div>
+                    <button class="btn-airflow" onclick="openMemberModal()" style="padding: 10px 24px; font-size: 0.95rem;">
+                        <i class="ri-user-add-line" style="margin-right: 8px;"></i> Add Assignee
+                    </button>
+                </div>
+
+                <div class="team-grid" id="teamGrid">
+                    <!-- Team members inject here -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal-overlay" id="memberModal">
+        <div class="modal glass-panel" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Add New Assignee</h2>
+                <button class="close-btn" onclick="closeMemberModal()">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddMember(event)">
+                <div class="form-group">
+                    <label for="newMemberName">Assignee Full Name</label>
+                    <input type="text" id="newMemberName" class="form-control" required placeholder="e.g. Rahul Sharma">
+                </div>
+                <button type="submit" class="btn-airflow" style="width: 100%; border-radius: 12px; margin-top: 10px;">
+                    Add to Team
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Modal (Create & Edit) -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create New Task</h2>
+                <button class="close-btn" onclick="closeTaskModal()">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="handleCreateTask(event)">
+                <input type="hidden" id="editingTaskId" value="">
+                
+                <div class="form-group">
+                    <label for="taskTitle">Task Title</label>
+                    <input type="text" id="taskTitle" class="form-control" required placeholder="e.g. Design Homepage">
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskDesc">Description</label>
+                    <textarea id="taskDesc" class="form-control" rows="3" required placeholder="Details about the task..."></textarea>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="taskAssignee">Assignee</label>
+                        <select id="taskAssignee" class="form-control" required>
+                            <!-- Dynamically populated from JS -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskDue">Due Date</label>
+                        <input type="date" id="taskDue" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskStatus">Initial Status</label>
+                    <select id="taskStatus" class="form-control">
+                        <option value="pending">Pending</option>
+                        <option value="progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                
+                <button type="submit" id="modalSubmitBtn" class="btn-airflow" style="width: 100%; border-radius: 12px; margin-top: 10px;">
+                    Create Task
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
